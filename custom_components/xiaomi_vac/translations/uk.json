@@ -1,0 +1,461 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add your Xiaomi vacuum",
+        "description": "Sign in by email for the live map.",
+        "menu_options": {
+          "credentials": "Email & password (gets the live map)",
+          "local": "Device IP & token (control only, no map)"
+        }
+      },
+      "credentials": {
+        "title": "Sign in to Mi Home",
+        "description": "Sign in once. It stays logged in after that.",
+        "data": {
+          "username": "Email, phone number or Mi account ID",
+          "password": "Password"
+        }
+      },
+      "local": {
+        "title": "Local connection",
+        "description": "IP address and 32-character token. Control and sensors, no map.",
+        "data": {
+          "host": "IP address",
+          "token": "Token"
+        }
+      },
+      "captcha": {
+        "title": "Quick human check",
+        "description": "Xiaomi wants to know you're real. Type the characters below:\n\n![captcha]({captcha_url})",
+        "data": {
+          "code": "Characters from the image"
+        }
+      },
+      "twofa": {
+        "title": "Enter the code",
+        "description": "Xiaomi just emailed you a code. Put it in below.",
+        "data": {
+          "code": "Verification code"
+        }
+      },
+      "devices": {
+        "title": "Choose your vacuum",
+        "description": "There's more than one vacuum on this account. Pick the one to add.",
+        "data": {
+          "device": "Vacuum"
+        }
+      },
+      "miot_oauth": {
+        "title": "Enable real-time map auth",
+        "description": "Optional. This prepares the live MQTT map path. Skip it to keep the current polling map behaviour.",
+        "data": {
+          "enable_miot_oauth": "Enable OAuth for real-time map updates"
+        }
+      },
+      "miot_oauth_method": {
+        "title": "Link Xiaomi OAuth",
+        "description": "After you approve access, Xiaomi sends your browser to homeassistant.local:8123. Pick how to finish.",
+        "menu_options": {
+          "miot_oauth_auth": "Link automatically (this device can open homeassistant.local:8123)",
+          "miot_oauth_code": "Paste the code"
+        }
+      },
+      "miot_oauth_auth": {
+        "title": "Link Xiaomi OAuth",
+        "description": "Open the Xiaomi OAuth link. Home Assistant will continue automatically after Xiaomi redirects back.",
+        "data": {}
+      },
+      "miot_oauth_code": {
+        "title": "Paste Xiaomi OAuth code",
+        "description": "Open this link and approve access. Xiaomi then sends you to homeassistant.local:8123. It's fine if that page doesn't load. Copy the full address from the address bar and paste it here.\n\n{authorize_url}",
+        "data": {
+          "code": "OAuth code"
+        }
+      },
+      "miot_oauth_finish": {
+        "title": "Xiaomi OAuth linked",
+        "description": "The real-time map auth is ready."
+      },
+      "reconfigure": {
+        "title": "Refresh from Xiaomi cloud",
+        "description": "Look this vacuum up again in your Xiaomi account and update its IP address, token and region. Use it if the vacuum stopped responding after an IP change or a re-pair in Mi Home. Nothing else changes."
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Xiaomi again",
+        "description": "Your Xiaomi cloud map session ran out and couldn't renew on its own. Sign in again to bring the map back.",
+        "data": {
+          "username": "Email, phone number or Mi account ID",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "unsupported_model": "This model isn't supported yet.",
+      "cannot_connect": "Couldn't reach the vacuum at that IP with that token.",
+      "invalid_auth": "Wrong email/phone or password. If you're sure they're right, sign in once at account.xiaomi.com to clear any security check, then try again.",
+      "oauth_failed": "Xiaomi OAuth failed. Try the link again or paste the code manually.",
+      "oauth_region_failed": "Couldn't work out the Xiaomi OAuth region from that code."
+    },
+    "progress": {
+      "miot_oauth_auth": "Open [Xiaomi OAuth]({authorize_url}) in a new tab. After approval, Xiaomi should return to Home Assistant and this step will continue automatically."
+    },
+    "abort": {
+      "already_configured": "This vacuum is already set up.",
+      "reauth_successful": "You're back in. The live map's restored.",
+      "reconfigure_successful": "Done. The vacuum's IP address, token and region now match your Xiaomi account.",
+      "reconfigure_device_not_found": "This vacuum isn't in your Xiaomi account, so nothing was changed.",
+      "reconfigure_reauth_required": "Your Xiaomi sign-in has expired and couldn't renew on its own. Reauthenticate this integration, then try again. Nothing was changed.",
+      "reconfigure_local_only": "This vacuum was added with an IP address and token only, so there's no Xiaomi account to refresh from. Nothing was changed.",
+      "login_failed": "Xiaomi cloud sign-in failed ({reason}). Check your email and password, then try again.",
+      "no_server_response": "Couldn't reach any Xiaomi server. Check your internet connection, then try again in a few minutes.",
+      "no_devices": "No supported vacuums on this account.",
+      "unsupported_model": "Found {model}, which isn't supported yet. Open a model request on the integration's GitHub page and include that model name."
+    }
+  },
+  "options": {
+    "step": {
+      "miot_oauth_method": {
+        "title": "Link Xiaomi OAuth",
+        "description": "After you approve access, Xiaomi sends your browser to homeassistant.local:8123. Pick how to finish.",
+        "menu_options": {
+          "miot_oauth_auth": "Link automatically (this device can open homeassistant.local:8123)",
+          "miot_oauth_code": "Paste the code"
+        }
+      },
+      "miot_oauth_auth": {
+        "title": "Link Xiaomi OAuth",
+        "description": "Open the Xiaomi OAuth link. Home Assistant will continue automatically after Xiaomi redirects back.",
+        "data": {}
+      },
+      "miot_oauth_code": {
+        "title": "Paste Xiaomi OAuth code",
+        "description": "Open this link and approve access. Xiaomi then sends you to homeassistant.local:8123. It's fine if that page doesn't load. Copy the full address from the address bar and paste it here.\n\n{authorize_url}",
+        "data": {
+          "code": "OAuth code"
+        }
+      },
+      "miot_oauth_finish": {
+        "title": "Xiaomi OAuth linked",
+        "description": "The real-time map auth is ready."
+      }
+    },
+    "error": {
+      "oauth_failed": "Xiaomi OAuth failed. Try the link again or paste the code manually.",
+      "oauth_region_failed": "Couldn't work out the Xiaomi OAuth region from that code."
+    },
+    "progress": {
+      "miot_oauth_auth": "Open [Xiaomi OAuth]({authorize_url}) in a new tab. After approval, Xiaomi should return to Home Assistant and this step will continue automatically."
+    },
+    "abort": {
+      "oauth_local_only": "This vacuum was added as local-only, so it has no Xiaomi cloud session to link OAuth to."
+    }
+  },
+  "issues": {
+    "oauth_missing": {
+      "title": "Turn on the real-time live map",
+      "fix_flow": {
+        "step": {
+          "link": {
+            "title": "Link Xiaomi OAuth",
+            "description": "Your vacuum works, but the map is on a slow refresh. Link Xiaomi OAuth to get the real-time (MQTT) live map. Open this link and approve access. Xiaomi then sends you to homeassistant.local:8123. It's fine if that page doesn't load. Copy the full address from the address bar and paste it here.\n\n{authorize_url}",
+            "data": {
+              "code": "OAuth code"
+            }
+          }
+        },
+        "error": {
+          "oauth_failed": "Xiaomi OAuth failed. Start the link again and paste the new code.",
+          "oauth_region_failed": "Couldn't work out the Xiaomi OAuth region from that code."
+        },
+        "abort": {
+          "entry_gone": "That vacuum is no longer set up."
+        }
+      }
+    }
+  },
+  "entity": {
+    "camera": {
+      "map": {
+        "name": "Карта"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Стан",
+        "state": {
+          "cleaning": "Прибирає",
+          "paused": "Призупинено",
+          "idle": "Очікує",
+          "returning": "Повертається на базу",
+          "docked": "На базі",
+          "error": "Помилка"
+        }
+      },
+      "base_station_status": {
+        "name": "Стан станції",
+        "state": {
+          "idle": "Очікує",
+          "drying": "Сушить мопи",
+          "washing_mops": "Миє мопи",
+          "dust_collection": "Збирає пил",
+          "unknown": "Невідомо"
+        }
+      },
+      "sewage_tank_status": {
+        "name": "Бак брудної води",
+        "state": {
+          "not_full": "Не заповнений",
+          "full": "Повний",
+          "unknown": "Невідомо"
+        }
+      },
+      "water_tank_status": {
+        "name": "Бак чистої води",
+        "state": {
+          "not_empty": "Не порожній",
+          "empty": "Порожній",
+          "unknown": "Невідомо"
+        }
+      },
+      "battery": {
+        "name": "Заряд батареї"
+      },
+      "door_state": {
+        "name": "Контейнер для пилу/води",
+        "state": {
+          "none": "Немає",
+          "dust_box": "Контейнер для пилу",
+          "water_box": "Контейнер для води",
+          "two_in_one": "Комбінований контейнер"
+        }
+      },
+      "clean_area": {
+        "name": "Площа прибирання"
+      },
+      "clean_time": {
+        "name": "Час прибирання"
+      },
+      "main_brush_life": {
+        "name": "Ресурс основної щітки"
+      },
+      "side_brush_life": {
+        "name": "Ресурс бічної щітки"
+      },
+      "filter_life": {
+        "name": "Ресурс фільтра"
+      },
+      "mop_life": {
+        "name": "Ресурс мопа"
+      },
+      "dust_bag_life": {
+        "name": "Ресурс мішка для пилу"
+      },
+      "detergent_life": {
+        "name": "Ресурс мийного засобу"
+      },
+      "drying_progress": {
+        "name": "Прогрес сушіння мопів"
+      },
+      "dry_left_time": {
+        "name": "Час до завершення сушіння"
+      },
+      "voice_pack": {
+        "name": "Голосовий пакет"
+      }
+    },
+    "select": {
+      "system_language": {
+        "name": "Мова пристрою"
+      },
+      "drying_time": {
+        "name": "Тривалість сушіння",
+        "state": {
+          "2_hours": "2 години",
+          "3_hours": "3 години",
+          "4_hours": "4 години"
+        }
+      },
+      "fan_speed": {
+        "name": "Потужність всмоктування",
+        "state": {
+          "0": "Тихий",
+          "1": "Енергозбереження",
+          "2": "Стандартний",
+          "3": "Потужний",
+          "quiet": "Тихий",
+          "standard": "Стандартний",
+          "medium_gear": "Середній",
+          "strong": "Потужний",
+          "medium": "Середній",
+          "mode_quiet": "Тихий",
+          "mode_standard": "Стандартний",
+          "mode_medium": "Середній",
+          "mode_strong": "Потужний",
+          "ultra_strong": "Максимальний",
+          "off": "Вимкнено",
+          "energy_saving": "Енергозбереження",
+          "powerful": "Потужний",
+          "slient": "Тихий",
+          "turbo": "Турбо",
+          "close": "Вимкнено",
+          "one": "Перший",
+          "two": "Другий",
+          "three": "Третій",
+          "forth": "Четвертий",
+          "silent": "Тихий",
+          "basic": "Базовий",
+          "full_speed": "Максимальна швидкість"
+        }
+      },
+      "water_level": {
+        "name": "Рівень подачі води",
+        "state": {
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "low_water_level": "Низький",
+          "medium_water_level": "Середній",
+          "high_water_level": "Високий",
+          "low": "Низький",
+          "medium": "Середній",
+          "high": "Високий",
+          "middle": "Середній",
+          "height": "Високий",
+          "mid": "Середній",
+          "gear_1": "Рівень 1",
+          "gear_2": "Рівень 2",
+          "gear_3": "Рівень 3",
+          "close": "Вимкнено",
+          "one": "Перший",
+          "two": "Другий",
+          "three": "Третій",
+          "hig": "Високий",
+          "off": "Вимкнено",
+          "level1": "Рівень 1",
+          "level2": "Рівень 2",
+          "level3": "Рівень 3"
+        }
+      },
+      "mode": {
+        "name": "Режим прибирання",
+        "state": {
+          "silent": "Тихий",
+          "basic": "Стандартний",
+          "strong": "Потужний",
+          "full_speed": "Максимальна швидкість",
+          "auto": "Автоматичний",
+          "sweep": "Лише пилосос",
+          "sweep_and_mop": "Пилосос і миття",
+          "mop": "Лише миття",
+          "medium": "Середній",
+          "sweepandmop": "Пилосос і миття",
+          "sweep_then_mop": "Спочатку пилосос, потім миття",
+          "sweep_mop": "Пилосос і миття",
+          "sweep_before_mopping": "Спочатку пилосос, потім миття"
+        }
+      },
+      "sweep_type": {
+        "name": "Тип прибирання",
+        "state": {
+          "global": "Уся площа",
+          "mop": "Миття",
+          "edge": "Уздовж країв",
+          "area": "Зона",
+          "point": "Точка",
+          "remote": "Дистанційне керування",
+          "explore": "Створення карти",
+          "room": "Налаштування кімнат",
+          "floor": "Налаштування підлоги",
+          "control": "Дистанційне керування",
+          "total": "Повне прибирання",
+          "wall": "Уздовж стін",
+          "zone": "Прибирання зони",
+          "corner": "Уздовж країв",
+          "man": "Дистанційне керування",
+          "roomprefer": "Налаштування кімнат",
+          "materialprefer": "Налаштування підлоги",
+          "maping": "Створення карти",
+          "gocharging": "Повернення на базу",
+          "remotecontrol": "Дистанційне керування",
+          "selectroom": "Кімната",
+          "customclean": "Власне прибирання",
+          "costum": "Власний режим",
+          "custom_area": "Власна зона",
+          "appointment": "За розкладом",
+          "linkage": "Зв'язаний режим",
+          "fast": "Швидке прибирання",
+          "ai_hosting": "Автоматичне керування ШІ"
+        }
+      },
+      "active_map": {
+        "name": "Активна карта"
+      }
+    },
+    "switch": {
+      "repeat": {
+        "name": "Повторне прибирання"
+      },
+      "alarm": {
+        "name": "Знайти пилосос (сигнал)"
+      },
+      "auto_mop_dry": {
+        "name": "Автоматичне сушіння мопів"
+      },
+      "mop_drying": {
+        "name": "Сушіння мопів"
+      },
+      "map_idle_on_demand_refresh": {
+        "name": "Оновлювати карту під час перегляду в режимі очікування"
+      }
+    },
+    "button": {
+      "wash_mops": {
+        "name": "Помити мопи"
+      },
+      "empty_dust_bin": {
+        "name": "Спорожнити контейнер для пилу"
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Гучність"
+      },
+      "map_idle_safety_net": {
+        "name": "Інтервал оновлення карти"
+      }
+    }
+  },
+  "services": {
+    "clean_segment": {
+      "name": "Прибрати кімнату (кімнати)",
+      "description": "Запустити прибирання однієї або кількох кімнат за ID на карті.",
+      "fields": {
+        "segments": {
+          "name": "Кімнати",
+          "description": "Список ID кімнат з атрибута rooms камери карти."
+        }
+      }
+    },
+    "clean_zone": {
+      "name": "Прибрати зону",
+      "description": "Запустити прибирання прямокутної ділянки на карті.",
+      "fields": {
+        "zone": {
+          "name": "Зона",
+          "description": "Координати прямокутника [x0, y0, x1, y1] у метрах."
+        }
+      }
+    },
+    "refresh_map": {
+      "name": "Оновити карту",
+      "description": "Ненадовго запускає пилосос, щоб він надіслав карту, а потім повертає його на базу.",
+      "fields": {
+        "confirm_movement": {
+          "name": "Підтвердити рух",
+          "description": "Має бути true. Пилосос ненадовго виїде з бази та повернеться."
+        }
+      }
+    }
+  }
+}
