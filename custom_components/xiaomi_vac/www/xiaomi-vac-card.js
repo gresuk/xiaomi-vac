@@ -159,7 +159,6 @@ const TOGGLE_DEFAULTS = {
   show_controls: true,
   show_fan: true,
   show_water: true,
-  show_mode: true,
   show_active_map: true,
   show_room_labels: true,
   allow_room_cleaning: true,
@@ -543,7 +542,6 @@ class XiaomiVacCard extends HTMLElement {
         <button class="b act-locate" title="Знайти пилосос" aria-label="Знайти пилосос"><ha-icon icon="${MDI.locate}"></ha-icon></button>
         <button class="b cyc-fan" title="Потужність всмоктування" aria-label="Змінити потужність всмоктування"><ha-icon icon="${MDI.fan}"></ha-icon></button>
         <button class="b cyc-water" title="Рівень води" aria-label="Змінити рівень води"><ha-icon icon="${MDI.water}"></ha-icon></button>
-        <button class="b cyc-mode" title="Режим прибирання" aria-label="Змінити режим прибирання"><ha-icon icon="mdi:layers-triple"></ha-icon></button>
         <button class="b cyc-map" title="Активна карта" aria-label="Перемкнути активну карту"><ha-icon icon="${MDI.map}"></ha-icon></button>
         <button class="b act-consumables" title="Витратні матеріали" aria-label="Показати стан витратних матеріалів"><ha-icon icon="${MDI.tools}"></ha-icon></button>
       </div>`;
@@ -1461,7 +1459,6 @@ class XiaomiVacCardEditor extends HTMLElement {
           water: "Сутність рівня води",
           activeMap: "Сутність активної карти",
           mode: "Сутність режиму прибирання",
-          show_mode: "Показувати вибір режиму прибирання",
           show_vacuum_page: "Показувати сторінку пилососа",
           show_map: "Показувати карту",
           show_controls: "Показувати кнопки керування",
@@ -1494,7 +1491,6 @@ class XiaomiVacCardEditor extends HTMLElement {
       { name: "show_controls", selector: { boolean: {} } },
       { name: "show_fan", selector: { boolean: {} } },
       { name: "show_water", selector: { boolean: {} } },
-      { name: "show_mode", selector: { boolean: {} } },
       { name: "show_active_map", selector: { boolean: {} } },
       { name: "show_room_labels", selector: { boolean: {} } },
       { name: "allow_room_cleaning", selector: { boolean: {} } },
