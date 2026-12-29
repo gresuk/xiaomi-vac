@@ -581,7 +581,7 @@ class XiaomiVacCard extends HTMLElement {
   }
   _buildPages(keep) {
     const vac = this._st(this._config.vacuum);
-    const name = (vac && vac.attributes.friendly_name) || "Vacuum";
+    const name = (vac && vac.attributes.friendly_name) || "Пилосос";
     const model = vac && vac.attributes.model;
     const imgPage = this._enabled("show_vacuum_page")
       ?
@@ -866,7 +866,7 @@ class XiaomiVacCard extends HTMLElement {
     }
     polys.forEach((p) => {
       const t = ROOM_TINTS[(idIndex[p.id] ?? 0) % ROOM_TINTS.length];
-      const nm = (rooms[idIndex[p.id]] && rooms[idIndex[p.id]].name) || `Room ${p.id}`;
+      const nm = (rooms[idIndex[p.id]] && rooms[idIndex[p.id]].name) || `Кімната ${p.id}`;
       // raster present → transparent hit target; no raster → solid vector fill
       const fill = raster ? "transparent" : t[0];
       s += `<path class="rm" data-id="${p.id}" role="button" tabindex="0" aria-pressed="false" aria-label="Прибрати: ${esc(nm)}" d="${dpath(p.rings)}" fill="${fill}" stroke="none"/>`;
@@ -1309,7 +1309,7 @@ class XiaomiVacCard extends HTMLElement {
       entity_id: this._config.vacuum,
       zone: [r.x0, r.y0, r.x1, r.y1],
     });
-    this._toast("Cleaning the selected area");
+    this._toast("Прибирання вибраної зони");
     this._zoneRect = null;
     if (this._zoneMode) this._toggleZone();
   }
@@ -1478,7 +1478,7 @@ if (!customElements.get("xiaomi-vac-card-editor"))
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "xiaomi-vac-card",
-  name: "Xiaomi Vac Card",
+  name: "Картка Xiaomi Vac",
   description: "Картка пилососа з картою, вибором режиму та прибиранням кімнат.",
   preview: true,
 });
