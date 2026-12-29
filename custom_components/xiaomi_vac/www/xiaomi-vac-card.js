@@ -5,7 +5,7 @@
  *
  *   type: custom:xiaomi-vac-card
  *   vacuum: vacuum.kevin_jonas
- * Optional: map (camera), water/fan/activeMap (select), display toggles
+ * Optional: map (camera), water/fan/mode/activeMap (select), display toggles
  *
  * Map data comes from the integration's vector endpoint
  * (/api/xiaomi_vac/map/{entry_id}) — room polygons, walls, path, dock, etc.
@@ -937,14 +937,15 @@ class XiaomiVacCard extends HTMLElement {
   /* ---------------- controls ---------------- */
   _cycleFan() { this._cycleSelect(this._fanEid()); }
   _cycleSelect(eid) {
-    const e = this._st(eid); if (!e) return;
+    const e = this._st(eid);
+    if (!e) { this._toast("Сутність режиму не знайдена — виберіть її в налаштуваннях картки"); return; }
     const opts = e.attributes.options || []; if (!opts.length) return;
     const cur = this._pendSel[eid] != null ? this._pendSel[eid] : e.state;
     const next = opts[(opts.indexOf(cur) + 1) % opts.length];
     this._pendSel[eid] = next;
     clearTimeout(this._pendSelT[eid]);
     this._pendSelT[eid] = setTimeout(() => { delete this._pendSel[eid]; }, 6000);
-    this._toast(cap(next));
+    this._toast(UI_TEXT[next] || cap(next));
     this._svc("select", "select_option", { entity_id: eid, option: next });
   }
   // brief pill of feedback for the icon-only cyclers (fan / water level)
@@ -1384,7 +1385,7 @@ class XiaomiVacCard extends HTMLElement {
     q(".tray").style.display = this._enabled("show_controls") ? "" : "none";
     q(".cyc-fan").style.display = this._enabled("show_fan") ? "" : "none";
     q(".cyc-water").style.display = this._enabled("show_water") && this._st(this._waterEid()) ? "" : "none";
-    q(".cyc-mode").style.display = this._enabled("show_mode") && this._st(this._modeEid()) ? "" : "none";
+    q(".cyc-mode").style.display = this._enabled("show_mode") ? "" : "none";
     q(".cyc-map").style.display =
       this._enabled("show_active_map") && this._st(this._activeMapEid()) ? "" : "none";
     // keep image-page name fresh if it was a placeholder
@@ -1479,6 +1480,6 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "xiaomi-vac-card",
   name: "Картка Xiaomi Vac",
-  description: "Картка пилососа з картою, вибором режиму та прибиранням кімнат.",
+  description: "Українська картка пилососа з картою, вибором режиму та прибиранням кімнат.",
   preview: true,
 });
