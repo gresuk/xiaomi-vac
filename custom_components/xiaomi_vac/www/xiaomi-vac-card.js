@@ -156,6 +156,7 @@ const vacuumFallbackSvg = () =>
 const TOGGLE_DEFAULTS = {
   show_vacuum_page: true,
   show_map: true,
+  show_map_vacuum_animation: false,
   show_controls: true,
   show_fan: true,
   show_water: true,
@@ -418,6 +419,9 @@ class XiaomiVacCard extends HTMLElement {
         .pg-map{background:radial-gradient(120% 90% at 50% 0%,var(--xv-card),var(--xv-floor));
           box-sizing:border-box;padding:56px 14px 92px}
         .pg-map svg{width:100%;height:100%;display:block;transform-origin:0 0}
+        .map-vacuum{position:absolute;top:52px;left:50%;z-index:4;transform:translateX(-50%);width:76px;height:48px;display:grid;place-items:center;pointer-events:none;border-radius:14px;background:color-mix(in srgb,var(--xv-card) 82%,transparent);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);box-shadow:0 3px 12px rgba(0,0,0,.12);overflow:hidden}
+        .map-vacuum .lottie-wrap{width:44px;height:44px;transform:scale(1.45);transform-origin:50% 38%}
+        .map-vacuum .vac-fallback{width:44px;height:44px}
         .map-badge{position:absolute;top:64px;right:20px;z-index:4;background:var(--xv-accent);color:#fff;
           font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:5px 10px;
           border-radius:9px;box-shadow:0 4px 12px color-mix(in srgb,var(--xv-accent) 40%,transparent);
@@ -603,6 +607,7 @@ class XiaomiVacCard extends HTMLElement {
     const mapPages = this._enabled("show_map")
       ? this._maps().map((m, i) =>
           `<div class="slide pg-map" data-mi="${i + mapOffset}">` +
+          (this._enabled("show_map_vacuum_animation") ? `<div class="map-vacuum"><div class="lottie-wrap">${vacuumFallbackSvg()}</div></div>` : "") +
           (m.active ? `<div class="map-badge">Активна</div>` : "") +
           `${this._mapSVG(m)}</div>`)
       : [];
@@ -1340,19 +1345,20 @@ class XiaomiVacCard extends HTMLElement {
 
   /* ---------------- live update ---------------- */
   async _updateAnim(state, model) {
-    const wrap = this._root && this._root.querySelector(".lottie-wrap");
-    if (!wrap) return;
+    const wraps = this._root ? [...this._root.querySelectorAll(".lottie-wrap")] : [];
+    if (!wraps.length) return;
     const src = lottieSrc(model, state);
-    if (this._animWrap === wrap && this._animSrc === src) return;
-    if (this._anim) { this._anim.destroy(); this._anim = null; }
-    this._animWrap = wrap;
-    this._animSrc = src;
-    wrap.innerHTML = vacuumFallbackSvg();
+    if (this._animSrc === src && this._animWraps && this._animWraps.length === wraps.length && this._animWraps.every((w, i) => w === wraps[i])) return;
+    (this._anims || []).forEach((a) => a.destroy());
+    this._anims = []; this._animWraps = wraps; this._animSrc = src;
+    wraps.forEach((wrap) => { wrap.innerHTML = vacuumFallbackSvg(); });
     const [L, data] = await Promise.all([loadLottie(), fetchLottie(src)]);
-    if (!L || !data) return;
-    if (!this._root || this._root.querySelector(".lottie-wrap") !== wrap) return;
-    wrap.innerHTML = "";
-    this._anim = L.loadAnimation({ container: wrap, renderer: "svg", loop: true, autoplay: true, animationData: data });
+    if (!L || !data || !this._root) return;
+    wraps.forEach((wrap) => {
+      if (!this._root.contains(wrap)) return;
+      wrap.innerHTML = "";
+      this._anims.push(L.loadAnimation({ container: wrap, renderer: "svg", loop: true, autoplay: true, animationData: data }));
+    });
   }
   _syncRooms() {
     // Selection is shown by repainting the fill raster (selected rooms in their
@@ -1471,6 +1477,7 @@ class XiaomiVacCardEditor extends HTMLElement {
           activeMap: "Сутність активної карти",
           mode: "Сутність режиму прибирання",
           show_vacuum_page: "Показувати сторінку пилососа",
+          show_map_vacuum_animation: "Показувати анімацію пилососа над картою",
           show_map: "Показувати карту",
           show_controls: "Показувати кнопки керування",
           show_fan: "Показувати потужність всмоктування",
@@ -1498,6 +1505,7 @@ class XiaomiVacCardEditor extends HTMLElement {
       { name: "mode", selector: { entity: { domain: "select" } } },
       { name: "activeMap", selector: { entity: { domain: "select" } } },
       { name: "show_vacuum_page", selector: { boolean: {} } },
+      { name: "show_map_vacuum_animation", selector: { boolean: {} } },
       { name: "show_map", selector: { boolean: {} } },
       { name: "show_controls", selector: { boolean: {} } },
       { name: "show_fan", selector: { boolean: {} } },
