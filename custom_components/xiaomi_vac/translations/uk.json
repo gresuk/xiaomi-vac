@@ -2,174 +2,174 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add your Xiaomi vacuum",
-        "description": "Sign in by email for the live map.",
+        "title": "Додати пилосос Xiaomi",
+        "description": "Увійдіть через Mi Account, щоб отримати карту в реальному часі.",
         "menu_options": {
-          "credentials": "Email & password (gets the live map)",
-          "local": "Device IP & token (control only, no map)"
+          "credentials": "Електронна пошта та пароль (з картою)",
+          "local": "IP-адреса пристрою та токен (лише керування, без карти)"
         }
       },
       "credentials": {
-        "title": "Sign in to Mi Home",
-        "description": "Sign in once. It stays logged in after that.",
+        "title": "Вхід у Mi Home",
+        "description": "Увійдіть один раз. Після цього сесію буде збережено.",
         "data": {
-          "username": "Email, phone number or Mi account ID",
-          "password": "Password"
+          "username": "Електронна пошта, номер телефону або ID Mi Account",
+          "password": "Пароль"
         }
       },
       "local": {
-        "title": "Local connection",
-        "description": "IP address and 32-character token. Control and sensors, no map.",
+        "title": "Локальне підключення",
+        "description": "IP-адреса та 32-символьний токен. Керування й датчики без карти.",
         "data": {
-          "host": "IP address",
-          "token": "Token"
+          "host": "IP-адреса",
+          "token": "Токен"
         }
       },
       "captcha": {
-        "title": "Quick human check",
-        "description": "Xiaomi wants to know you're real. Type the characters below:\n\n![captcha]({captcha_url})",
+        "title": "Перевірка",
+        "description": "Xiaomi потрібно переконатися, що ви не робот. Введіть символи нижче:\n\n![captcha]({captcha_url})",
         "data": {
-          "code": "Characters from the image"
+          "code": "Символи із зображення"
         }
       },
       "twofa": {
-        "title": "Enter the code",
-        "description": "Xiaomi just emailed you a code. Put it in below.",
+        "title": "Введіть код",
+        "description": "Xiaomi надіслала код на вашу електронну пошту. Введіть його нижче.",
         "data": {
-          "code": "Verification code"
+          "code": "Код підтвердження"
         }
       },
       "devices": {
-        "title": "Choose your vacuum",
-        "description": "There's more than one vacuum on this account. Pick the one to add.",
+        "title": "Виберіть пилосос",
+        "description": "У цьому акаунті знайдено кілька пилососів. Виберіть потрібний пристрій.",
         "data": {
-          "device": "Vacuum"
+          "device": "Пилосос"
         }
       },
       "miot_oauth": {
-        "title": "Enable real-time map auth",
-        "description": "Optional. This prepares the live MQTT map path. Skip it to keep the current polling map behaviour.",
+        "title": "Увімкнути авторизацію для карти в реальному часі",
+        "description": "Необов'язково. Це підготує канал MQTT для оновлення карти в реальному часі. Можна пропустити, щоб залишити поточне періодичне оновлення.",
         "data": {
-          "enable_miot_oauth": "Enable OAuth for real-time map updates"
+          "enable_miot_oauth": "Увімкнути OAuth для оновлення карти в реальному часі"
         }
       },
       "miot_oauth_method": {
-        "title": "Link Xiaomi OAuth",
-        "description": "After you approve access, Xiaomi sends your browser to homeassistant.local:8123. Pick how to finish.",
+        "title": "Підключення Xiaomi OAuth",
+        "description": "Після підтвердження Xiaomi перенаправить браузер на homeassistant.local:8123. Виберіть спосіб завершення.",
         "menu_options": {
-          "miot_oauth_auth": "Link automatically (this device can open homeassistant.local:8123)",
-          "miot_oauth_code": "Paste the code"
+          "miot_oauth_auth": "Підключити автоматично (цей пристрій може відкрити homeassistant.local:8123)",
+          "miot_oauth_code": "Вставити код вручну"
         }
       },
       "miot_oauth_auth": {
-        "title": "Link Xiaomi OAuth",
-        "description": "Open the Xiaomi OAuth link. Home Assistant will continue automatically after Xiaomi redirects back.",
+        "title": "Підключення Xiaomi OAuth",
+        "description": "Відкрийте посилання Xiaomi OAuth і підтвердьте доступ. Після повернення до Home Assistant налаштування продовжиться автоматично.",
         "data": {}
       },
       "miot_oauth_code": {
-        "title": "Paste Xiaomi OAuth code",
-        "description": "Open this link and approve access. Xiaomi then sends you to homeassistant.local:8123. It's fine if that page doesn't load. Copy the full address from the address bar and paste it here.\n\n{authorize_url}",
+        "title": "Вставте код Xiaomi OAuth",
+        "description": "Відкрийте посилання та підтвердьте доступ. Xiaomi перенаправить вас на homeassistant.local:8123. Якщо сторінка не відкриється, скопіюйте повну адресу з адресного рядка й вставте її сюди.\n\n{authorize_url}",
         "data": {
-          "code": "OAuth code"
+          "code": "Код OAuth"
         }
       },
       "miot_oauth_finish": {
-        "title": "Xiaomi OAuth linked",
-        "description": "The real-time map auth is ready."
+        "title": "Xiaomi OAuth підключено",
+        "description": "Авторизацію для карти в реальному часі налаштовано."
       },
       "reconfigure": {
-        "title": "Refresh from Xiaomi cloud",
-        "description": "Look this vacuum up again in your Xiaomi account and update its IP address, token and region. Use it if the vacuum stopped responding after an IP change or a re-pair in Mi Home. Nothing else changes."
+        "title": "Оновити дані з Xiaomi Cloud",
+        "description": "Знайти пилосос у вашому акаунті Xiaomi й оновити його IP-адресу, токен і регіон. Використовуйте, якщо після зміни IP або повторного підключення в Mi Home пилосос перестав відповідати. Інші налаштування не змінюються."
       },
       "reauth_confirm": {
-        "title": "Sign in to Xiaomi again",
-        "description": "Your Xiaomi cloud map session ran out and couldn't renew on its own. Sign in again to bring the map back.",
+        "title": "Повторний вхід у Xiaomi",
+        "description": "Сесію Xiaomi Cloud для карти не вдалося автоматично оновити. Увійдіть знову, щоб відновити карту.",
         "data": {
-          "username": "Email, phone number or Mi account ID",
-          "password": "Password"
+          "username": "Електронна пошта, номер телефону або ID Mi Account",
+          "password": "Пароль"
         }
       }
     },
     "error": {
-      "unsupported_model": "This model isn't supported yet.",
-      "cannot_connect": "Couldn't reach the vacuum at that IP with that token.",
-      "invalid_auth": "Wrong email/phone or password. If you're sure they're right, sign in once at account.xiaomi.com to clear any security check, then try again.",
-      "oauth_failed": "Xiaomi OAuth failed. Try the link again or paste the code manually.",
-      "oauth_region_failed": "Couldn't work out the Xiaomi OAuth region from that code."
+      "unsupported_model": "Ця модель поки не підтримується.",
+      "cannot_connect": "Не вдалося підключитися до пилососа за цією IP-адресою та токеном.",
+      "invalid_auth": "Неправильна електронна пошта, номер телефону або пароль. Якщо дані правильні, увійдіть на account.xiaomi.com, щоб пройти можливу перевірку безпеки, а потім повторіть спробу.",
+      "oauth_failed": "Не вдалося виконати Xiaomi OAuth. Спробуйте ще раз або вставте код вручну.",
+      "oauth_region_failed": "Не вдалося визначити регіон Xiaomi з цього коду."
     },
     "progress": {
-      "miot_oauth_auth": "Open [Xiaomi OAuth]({authorize_url}) in a new tab. After approval, Xiaomi should return to Home Assistant and this step will continue automatically."
+      "miot_oauth_auth": "Відкрийте [посилання Xiaomi OAuth]({authorize_url}) у новій вкладці. Після підтвердження Xiaomi має повернути вас до Home Assistant, і налаштування продовжиться автоматично."
     },
     "abort": {
-      "already_configured": "This vacuum is already set up.",
-      "reauth_successful": "You're back in. The live map's restored.",
-      "reconfigure_successful": "Done. The vacuum's IP address, token and region now match your Xiaomi account.",
-      "reconfigure_device_not_found": "This vacuum isn't in your Xiaomi account, so nothing was changed.",
-      "reconfigure_reauth_required": "Your Xiaomi sign-in has expired and couldn't renew on its own. Reauthenticate this integration, then try again. Nothing was changed.",
-      "reconfigure_local_only": "This vacuum was added with an IP address and token only, so there's no Xiaomi account to refresh from. Nothing was changed.",
-      "login_failed": "Xiaomi cloud sign-in failed ({reason}). Check your email and password, then try again.",
-      "no_server_response": "Couldn't reach any Xiaomi server. Check your internet connection, then try again in a few minutes.",
-      "no_devices": "No supported vacuums on this account.",
-      "unsupported_model": "Found {model}, which isn't supported yet. Open a model request on the integration's GitHub page and include that model name."
+      "already_configured": "Цей пилосос уже налаштований.",
+      "reauth_successful": "Вхід виконано. Карту відновлено.",
+      "reconfigure_successful": "Готово. IP-адресу, токен і регіон пилососа оновлено відповідно до акаунта Xiaomi.",
+      "reconfigure_device_not_found": "Цього пилососа немає у вашому акаунті Xiaomi. Налаштування не змінено.",
+      "reconfigure_reauth_required": "Термін дії входу Xiaomi завершився. Повторно авторизуйте інтеграцію, а потім спробуйте ще раз. Налаштування не змінено.",
+      "reconfigure_local_only": "Пилосос додано лише за IP-адресою та токеном, тому акаунт Xiaomi для оновлення відсутній.",
+      "login_failed": "Не вдалося увійти в Xiaomi ({reason}). Перевірте електронну пошту та пароль і повторіть спробу.",
+      "no_server_response": "Не вдалося зв'язатися із серверами Xiaomi. Перевірте інтернет і спробуйте ще раз за кілька хвилин.",
+      "no_devices": "У цьому акаунті не знайдено підтримуваних пилососів.",
+      "unsupported_model": "Знайдено модель {model}, яка поки не підтримується. Створіть запит на підтримку цієї моделі на GitHub інтеграції та вкажіть її назву."
     }
   },
   "options": {
     "step": {
       "miot_oauth_method": {
-        "title": "Link Xiaomi OAuth",
-        "description": "After you approve access, Xiaomi sends your browser to homeassistant.local:8123. Pick how to finish.",
+        "title": "Підключення Xiaomi OAuth",
+        "description": "Після підтвердження Xiaomi перенаправить браузер на homeassistant.local:8123. Виберіть спосіб завершення.",
         "menu_options": {
-          "miot_oauth_auth": "Link automatically (this device can open homeassistant.local:8123)",
-          "miot_oauth_code": "Paste the code"
+          "miot_oauth_auth": "Підключити автоматично (цей пристрій може відкрити homeassistant.local:8123)",
+          "miot_oauth_code": "Вставити код вручну"
         }
       },
       "miot_oauth_auth": {
-        "title": "Link Xiaomi OAuth",
-        "description": "Open the Xiaomi OAuth link. Home Assistant will continue automatically after Xiaomi redirects back.",
+        "title": "Підключення Xiaomi OAuth",
+        "description": "Відкрийте посилання Xiaomi OAuth. Після повернення до Home Assistant налаштування продовжиться автоматично.",
         "data": {}
       },
       "miot_oauth_code": {
-        "title": "Paste Xiaomi OAuth code",
-        "description": "Open this link and approve access. Xiaomi then sends you to homeassistant.local:8123. It's fine if that page doesn't load. Copy the full address from the address bar and paste it here.\n\n{authorize_url}",
+        "title": "Вставте код Xiaomi OAuth",
+        "description": "Відкрийте посилання та підтвердьте доступ. Скопіюйте повну адресу з адресного рядка й вставте її сюди.\n\n{authorize_url}",
         "data": {
-          "code": "OAuth code"
+          "code": "Код OAuth"
         }
       },
       "miot_oauth_finish": {
-        "title": "Xiaomi OAuth linked",
-        "description": "The real-time map auth is ready."
+        "title": "Xiaomi OAuth підключено",
+        "description": "Авторизацію для карти в реальному часі налаштовано."
       }
     },
     "error": {
-      "oauth_failed": "Xiaomi OAuth failed. Try the link again or paste the code manually.",
-      "oauth_region_failed": "Couldn't work out the Xiaomi OAuth region from that code."
+      "oauth_failed": "Не вдалося виконати Xiaomi OAuth. Спробуйте ще раз або вставте код вручну.",
+      "oauth_region_failed": "Не вдалося визначити регіон Xiaomi з цього коду."
     },
     "progress": {
-      "miot_oauth_auth": "Open [Xiaomi OAuth]({authorize_url}) in a new tab. After approval, Xiaomi should return to Home Assistant and this step will continue automatically."
+      "miot_oauth_auth": "Відкрийте [посилання Xiaomi OAuth]({authorize_url}) у новій вкладці. Після підтвердження Xiaomi має повернути вас до Home Assistant."
     },
     "abort": {
-      "oauth_local_only": "This vacuum was added as local-only, so it has no Xiaomi cloud session to link OAuth to."
+      "oauth_local_only": "Цей пилосос додано лише для локального керування, тому для нього немає хмарної сесії Xiaomi, до якої можна підключити OAuth."
     }
   },
   "issues": {
     "oauth_missing": {
-      "title": "Turn on the real-time live map",
+      "title": "Увімкнути карту в реальному часі",
       "fix_flow": {
         "step": {
           "link": {
-            "title": "Link Xiaomi OAuth",
-            "description": "Your vacuum works, but the map is on a slow refresh. Link Xiaomi OAuth to get the real-time (MQTT) live map. Open this link and approve access. Xiaomi then sends you to homeassistant.local:8123. It's fine if that page doesn't load. Copy the full address from the address bar and paste it here.\n\n{authorize_url}",
+            "title": "Підключення Xiaomi OAuth",
+            "description": "Пилосос працює, але карта оновлюється із затримкою. Підключіть Xiaomi OAuth, щоб отримати карту в реальному часі через MQTT. Відкрийте посилання та підтвердьте доступ. Скопіюйте повну адресу з адресного рядка й вставте її сюди.\n\n{authorize_url}",
             "data": {
-              "code": "OAuth code"
+              "code": "Код OAuth"
             }
           }
         },
         "error": {
-          "oauth_failed": "Xiaomi OAuth failed. Start the link again and paste the new code.",
-          "oauth_region_failed": "Couldn't work out the Xiaomi OAuth region from that code."
+          "oauth_failed": "Не вдалося виконати Xiaomi OAuth. Почніть підключення ще раз і вставте новий код.",
+          "oauth_region_failed": "Не вдалося визначити регіон Xiaomi з цього коду."
         },
         "abort": {
-          "entry_gone": "That vacuum is no longer set up."
+          "entry_gone": "Цей пилосос більше не налаштований."
         }
       }
     }
