@@ -420,9 +420,10 @@ class XiaomiVacCard extends HTMLElement {
         .pg-map{background:radial-gradient(120% 90% at 50% 0%,var(--xv-card),var(--xv-floor));
           box-sizing:border-box;padding:56px 14px 92px}
         .pg-map svg{width:100%;height:100%;display:block;transform-origin:0 0}
-        .map-vacuum{position:absolute;top:52px;left:50%;z-index:4;transform:translateX(-50%);width:76px;height:48px;display:grid;place-items:center;pointer-events:none;border-radius:14px;background:color-mix(in srgb,var(--xv-card) 82%,transparent);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);box-shadow:0 3px 12px rgba(0,0,0,.12);overflow:hidden}
-        .map-vacuum .lottie-wrap{width:44px;height:44px;transform:scale(1.45);transform-origin:50% 38%}
-        .map-vacuum .vac-fallback{width:44px;height:44px}
+        .map-vacuum{position:absolute;top:54px;left:50%;z-index:6;transform:translateX(-50%);width:92px;height:72px;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
+        .map-vacuum:active{cursor:grabbing}
+        .map-vacuum .lottie-wrap{width:76px;height:76px;transform:scale(1.9);transform-origin:50% 38%;pointer-events:none}
+        .map-vacuum .vac-fallback{width:76px;height:76px;pointer-events:none}
         .map-badge{position:absolute;top:64px;right:20px;z-index:4;background:var(--xv-accent);color:#fff;
           font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:5px 10px;
           border-radius:9px;box-shadow:0 4px 12px color-mix(in srgb,var(--xv-accent) 40%,transparent);
@@ -672,11 +673,48 @@ class XiaomiVacCard extends HTMLElement {
       pg.classList.toggle("zoning", !!this._zoneMode);
       pg.classList.toggle("zoomable", this._enabled("show_zoom"));
     });
+    this._setupMapVacuumDrag();
     this._syncZoneBtn();
     this._syncZoomBtn();
     // a live-data rebuild replaces every .pg-map/svg node from scratch —
     // reapply whatever zoom/pan the user had set before the rebuild wiped it
     if (this._zoomState) this._zoomState.forEach((_, mi) => this._applyZoomToPageIndex(mi, false));
+  }
+  _setupMapVacuumDrag() {
+    const key = "xiaomi-vac-map-vacuum:" + (this._config.vacuum || "default");
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) {}
+    this._root.querySelectorAll(".pg-map .map-vacuum").forEach((el) => {
+      const pg = el.closest(".pg-map");
+      if (!pg) return;
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        el.style.left = (saved.x * 100) + "%";
+        el.style.top = (saved.y * 100) + "%";
+        el.style.transform = "translate(-50%,-50%)";
+      }
+      let drag = null;
+      el.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault(); e.stopPropagation();
+        const rect = pg.getBoundingClientRect();
+        const er = el.getBoundingClientRect();
+        drag = { rect, dx: e.clientX - (er.left + er.width / 2), dy: e.clientY - (er.top + er.height / 2) };
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        e.preventDefault(); e.stopPropagation();
+        const x = Math.max(0.08, Math.min(0.92, (e.clientX - drag.dx - drag.rect.left) / drag.rect.width));
+        const y = Math.max(0.12, Math.min(0.82, (e.clientY - drag.dy - drag.rect.top) / drag.rect.height));
+        el.style.left = (x * 100) + "%";
+        el.style.top = (y * 100) + "%";
+        el.style.transform = "translate(-50%,-50%)";
+        try { localStorage.setItem(key, JSON.stringify({ x, y })); } catch (_) {}
+      });
+      const end = (e) => { if (drag) { e.stopPropagation(); drag = null; } };
+      el.addEventListener("pointerup", end);
+      el.addEventListener("pointercancel", end);
+    });
   }
   _setX(anim) {
     const track = this._root.querySelector(".track");
