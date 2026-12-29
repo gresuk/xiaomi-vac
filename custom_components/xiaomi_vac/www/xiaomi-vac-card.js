@@ -416,7 +416,7 @@ class XiaomiVacCard extends HTMLElement {
         /* pad the map into the visible window so room polygons never draw under
            the status bar or the floating tray — the SVG scales to fit the inset */
         .pg-map{background:radial-gradient(120% 90% at 50% 0%,var(--xv-card),var(--xv-floor));
-          box-sizing:border-box;padding:56px 14px 202px}
+          box-sizing:border-box;padding:56px 14px 92px}
         .pg-map svg{width:100%;height:100%;display:block;transform-origin:0 0}
         .map-badge{position:absolute;top:64px;right:20px;z-index:4;background:var(--xv-accent);color:#fff;
           font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:5px 10px;
@@ -476,13 +476,15 @@ class XiaomiVacCard extends HTMLElement {
           box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .18s,transform .18s;
           pointer-events:none;white-space:nowrap;cursor:pointer;border:0}
         .roomtag.show{opacity:1;transform:translateX(-50%) translateY(-5px);pointer-events:auto}
-        .room-mode{position:absolute;left:50%;bottom:158px;z-index:7;transform:translateX(-50%);
-          width:min(220px,calc(100% - 36px));min-width:190px;height:36px;padding:0 34px 0 16px;border-radius:12px;
-          border:0;appearance:none;-webkit-appearance:none;
-          background:var(--xv-accent);color:#fff;font:600 13px inherit;
-          box-shadow:0 6px 18px rgba(0,0,0,.22);display:none;cursor:pointer;
-          text-align:center;text-align-last:center;color-scheme:dark}
-        .room-mode.show{display:block}
+        .room-modes{position:absolute;left:12px;bottom:150px;z-index:7;display:none;flex-direction:column;gap:6px;max-width:132px}
+         .room-modes.show{display:flex}
+         .room-modes button{min-height:34px;padding:7px 10px;border:0;border-radius:10px;
+           background:color-mix(in srgb,var(--xv-card) 88%,transparent);color:var(--xv-ink);
+           font:600 11px inherit;text-align:left;white-space:nowrap;cursor:pointer;
+           box-shadow:0 3px 12px rgba(0,0,0,.18);backdrop-filter:blur(12px) saturate(160%);
+           -webkit-backdrop-filter:blur(12px) saturate(160%);transition:background .18s,color .18s}
+         .room-modes button.active{background:var(--xv-accent);color:#fff}
+         .room-modes button:focus-visible{outline:2px solid var(--xv-accent);outline-offset:2px}
         /* consumable-status panel: a collapsible sheet above the tray, toggled by
            the .act-consumables button — same frosted-glass treatment as .tray */
         .consum-panel{position:absolute;left:14px;right:14px;bottom:74px;z-index:8;
@@ -534,7 +536,7 @@ class XiaomiVacCard extends HTMLElement {
       <div class="dots"></div>
       <div class="toast"></div>
       <button class="roomtag"></button>
-      <select class="room-mode" aria-label="Режим прибирання для вибраних кімнат"></select>
+      <div class="room-modes" role="group" aria-label="Режим прибирання для вибраних кімнат"></div>
       <button class="zonetag"></button>
       <div class="consum-panel"></div>
       <div class="tray">
@@ -568,7 +570,10 @@ class XiaomiVacCard extends HTMLElement {
     q(".zoom-reset").onclick = () => this._resetZoom();
     q(".zonetag").onclick = () => this._confirmZone();
     q(".roomtag").onclick = () => this._cleanSelected();
-    q(".room-mode").onchange = (e) => { this._roomMode = e.target.value; };
+    q(".room-modes").addEventListener("click", (e) => {
+       const btn = e.target.closest("button[data-mode]");
+       if (btn) { this._roomMode = btn.dataset.mode; this._syncRooms(); }
+     });
     q(".act-consumables").onclick = () => {
       q(".consum-panel").classList.toggle("show");
       q(".act-consumables").classList.toggle("on", q(".consum-panel").classList.contains("show"));
@@ -1357,21 +1362,26 @@ class XiaomiVacCard extends HTMLElement {
     });
     this._refreshFill();
     const tag = this._root.querySelector(".roomtag");
-    const mode = this._root.querySelector(".room-mode");
+    const modes = this._root.querySelector(".room-modes");
     const n = this._sel.size;
     if (n) { tag.textContent = `Прибрати кімнат: ${n}`; tag.classList.add("show"); }
     else tag.classList.remove("show");
     const modeEntity = this._st(this._modeEid());
-    if (n && modeEntity && Array.isArray(modeEntity.attributes.options) && modeEntity.attributes.options.length) {
-      const options = modeEntity.attributes.options;
-      const current = this._roomMode && options.includes(this._roomMode) ? this._roomMode : modeEntity.state;
-      mode.innerHTML = options.map((v) => `<option value="${esc(v)}">${esc(UI_TEXT[v] || cap(v))}</option>`).join("");
-      mode.value = options.includes(current) ? current : options[0];
-      this._roomMode = mode.value;
-      mode.classList.add("show");
+    const supported = ["sweep", "sweep_and_mop", "mop"];
+    const options = modeEntity && Array.isArray(modeEntity.attributes.options)
+      ? supported.filter((v) => modeEntity.attributes.options.includes(v)) : [];
+    if (n && options.length) {
+      const current = this._roomMode && options.includes(this._roomMode) ? this._roomMode
+        : (options.includes(modeEntity.state) ? modeEntity.state : options[0]);
+      this._roomMode = current;
+      const labels = { sweep: "Пилосос", sweep_and_mop: "Пилосос + миття", mop: "Лише миття" };
+      modes.innerHTML = options.map((v) =>
+        `<button type="button" data-mode="${v}" class="${v === current ? "active" : ""}" aria-pressed="${v === current}">${labels[v]}</button>`
+      ).join("");
+      modes.classList.add("show");
     } else {
-      mode.classList.remove("show");
-      mode.innerHTML = "";
+      modes.classList.remove("show");
+      modes.innerHTML = "";
       this._roomMode = null;
     }
   }
