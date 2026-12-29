@@ -477,6 +477,12 @@ class XiaomiVacCard extends HTMLElement {
           box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .18s,transform .18s;
           pointer-events:none;white-space:nowrap;cursor:pointer;border:0}
         .roomtag.show{opacity:1;transform:translateX(-50%) translateY(-5px);pointer-events:auto}
+        .room-mode{position:absolute;left:50%;bottom:158px;z-index:7;transform:translateX(-50%);
+          max-width:calc(100% - 36px);min-width:190px;padding:9px 34px 9px 12px;border-radius:11px;
+          border:1px solid color-mix(in srgb,var(--xv-ink) 14%,transparent);
+          background:var(--xv-card);color:var(--xv-ink);font:500 13px inherit;
+          box-shadow:0 5px 18px rgba(0,0,0,.16);display:none}
+        .room-mode.show{display:block}
         /* consumable-status panel: a collapsible sheet above the tray, toggled by
            the .act-consumables button — same frosted-glass treatment as .tray */
         .consum-panel{position:absolute;left:14px;right:14px;bottom:74px;z-index:8;
@@ -528,6 +534,7 @@ class XiaomiVacCard extends HTMLElement {
       <div class="dots"></div>
       <div class="toast"></div>
       <button class="roomtag"></button>
+      <select class="room-mode" aria-label="Режим прибирання для вибраних кімнат"></select>
       <button class="zonetag"></button>
       <div class="consum-panel"></div>
       <div class="tray">
@@ -557,12 +564,12 @@ class XiaomiVacCard extends HTMLElement {
     q(".act-locate").onclick = () => this._svc("vacuum", "locate", { entity_id: this._config.vacuum });
     q(".cyc-fan").onclick = () => this._cycleFan();
     q(".cyc-water").onclick = () => this._cycleSelect(this._waterEid());
-    q(".cyc-mode").onclick = () => this._cycleSelect(this._modeEid());
     q(".cyc-map").onclick = () => this._cycleSelect(this._activeMapEid());
     q(".zone-btn").onclick = () => this._toggleZone();
     q(".zoom-reset").onclick = () => this._resetZoom();
     q(".zonetag").onclick = () => this._confirmZone();
     q(".roomtag").onclick = () => this._cleanSelected();
+    q(".room-mode").onchange = (e) => { this._roomMode = e.target.value; };
     q(".act-consumables").onclick = () => {
       q(".consum-panel").classList.toggle("show");
       q(".act-consumables").classList.toggle("on", q(".consum-panel").classList.contains("show"));
@@ -955,7 +962,7 @@ class XiaomiVacCard extends HTMLElement {
     clearTimeout(this._toastT);
     this._toastT = setTimeout(() => t.classList.remove("show"), 1300);
   }
-  _cleanSelected() {
+  async _cleanSelected() {
     if (!this._sel.size || !this._enabled("allow_room_cleaning")) return;
     // `_sel` holds display/card ids (what the pixel grid and room colouring
     // use) — the device's own room-clean action wants its OWN id for that
@@ -968,6 +975,18 @@ class XiaomiVacCard extends HTMLElement {
       const r = (m && m.rooms || [])[idIndex[id]];
       return r && r.native_id != null ? r.native_id : id;
     });
+    const modeEid = this._modeEid();
+    const modeEntity = this._st(modeEid);
+    if (modeEntity && this._roomMode && modeEntity.state !== this._roomMode) {
+      try {
+        await this._hass.callService("select", "select_option", {
+          entity_id: modeEid, option: this._roomMode,
+        });
+      } catch (e) {
+        this._toast("Не вдалося змінити режим прибирання");
+        return;
+      }
+    }
     this._svc("xiaomi_vac", "clean_segment", { entity_id: this._config.vacuum, segments });
     this._sel.clear(); this._syncRooms();
   }
@@ -1339,9 +1358,23 @@ class XiaomiVacCard extends HTMLElement {
     });
     this._refreshFill();
     const tag = this._root.querySelector(".roomtag");
+    const mode = this._root.querySelector(".room-mode");
     const n = this._sel.size;
     if (n) { tag.textContent = `Прибрати кімнат: ${n}`; tag.classList.add("show"); }
     else tag.classList.remove("show");
+    const modeEntity = this._st(this._modeEid());
+    if (n && modeEntity && Array.isArray(modeEntity.attributes.options) && modeEntity.attributes.options.length) {
+      const options = modeEntity.attributes.options;
+      const current = this._roomMode && options.includes(this._roomMode) ? this._roomMode : modeEntity.state;
+      mode.innerHTML = options.map((v) => `<option value="${esc(v)}">${esc(UI_TEXT[v] || cap(v))}</option>`).join("");
+      mode.value = options.includes(current) ? current : options[0];
+      this._roomMode = mode.value;
+      mode.classList.add("show");
+    } else {
+      mode.classList.remove("show");
+      mode.innerHTML = "";
+      this._roomMode = null;
+    }
   }
   // Optimistic feedback: a tap shows the intended state immediately, then the
   // real device state (after the MIoT round-trip + refresh) takes back over.
@@ -1385,8 +1418,7 @@ class XiaomiVacCard extends HTMLElement {
     q(".tray").style.display = this._enabled("show_controls") ? "" : "none";
     q(".cyc-fan").style.display = this._enabled("show_fan") ? "" : "none";
     q(".cyc-water").style.display = this._enabled("show_water") && this._st(this._waterEid()) ? "" : "none";
-    q(".cyc-mode").style.display = this._enabled("show_mode") ? "" : "none";
-    q(".cyc-map").style.display =
+     q(".cyc-map").style.display =
       this._enabled("show_active_map") && this._st(this._activeMapEid()) ? "" : "none";
     // keep image-page name fresh if it was a placeholder
     const nm = q(".pg-img .nm");
