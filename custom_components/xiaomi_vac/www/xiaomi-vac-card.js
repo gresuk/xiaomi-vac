@@ -416,7 +416,7 @@ class XiaomiVacCard extends HTMLElement {
         /* pad the map into the visible window so room polygons never draw under
            the status bar or the floating tray — the SVG scales to fit the inset */
         .pg-map{background:radial-gradient(120% 90% at 50% 0%,var(--xv-card),var(--xv-floor));
-          box-sizing:border-box;padding:56px 14px 92px}
+          box-sizing:border-box;padding:56px 14px 202px}
         .pg-map svg{width:100%;height:100%;display:block;transform-origin:0 0}
         .map-badge{position:absolute;top:64px;right:20px;z-index:4;background:var(--xv-accent);color:#fff;
           font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:5px 10px;
@@ -477,10 +477,11 @@ class XiaomiVacCard extends HTMLElement {
           pointer-events:none;white-space:nowrap;cursor:pointer;border:0}
         .roomtag.show{opacity:1;transform:translateX(-50%) translateY(-5px);pointer-events:auto}
         .room-mode{position:absolute;left:50%;bottom:158px;z-index:7;transform:translateX(-50%);
-          max-width:calc(100% - 36px);min-width:190px;padding:9px 34px 9px 12px;border-radius:11px;
-          border:1px solid color-mix(in srgb,var(--xv-ink) 14%,transparent);
-          background:var(--xv-card);color:var(--xv-ink);font:500 13px inherit;
-          box-shadow:0 5px 18px rgba(0,0,0,.16);display:none}
+          width:min(220px,calc(100% - 36px));min-width:190px;height:36px;padding:0 34px 0 16px;border-radius:12px;
+          border:0;appearance:none;-webkit-appearance:none;
+          background:var(--xv-accent);color:#fff;font:600 13px inherit;
+          box-shadow:0 6px 18px rgba(0,0,0,.22);display:none;cursor:pointer;
+          text-align:center;text-align-last:center;color-scheme:dark}
         .room-mode.show{display:block}
         /* consumable-status panel: a collapsible sheet above the tray, toggled by
            the .act-consumables button — same frosted-glass treatment as .tray */
