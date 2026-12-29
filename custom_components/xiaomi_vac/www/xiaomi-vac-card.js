@@ -189,6 +189,7 @@ class XiaomiVacCard extends HTMLElement {
     this._pos = 1; this._real = 0;
     this._fetchedFor = null;
     if (this._anim) { this._anim.destroy(); this._anim = null; }
+    if (this._anims) { this._anims.forEach((a) => a.destroy()); this._anims = []; }
     this._animWrap = null; this._animSrc = null;
     if (this._root) { this.innerHTML = ""; this._root = null; }
   }
