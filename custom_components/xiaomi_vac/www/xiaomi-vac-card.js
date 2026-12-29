@@ -30,7 +30,15 @@ const ROOM_TINTS = [
 const HTML_ESCAPES = {
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 };
-const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+const UI_TEXT = {
+  cleaning: "Прибирає", paused: "Призупинено", idle: "Очікує",
+  returning: "Повертається на базу", docked: "На базі", error: "Помилка",
+  sweep: "Лише пилосос", sweep_and_mop: "Пилосос і миття", mop: "Лише миття",
+  quiet: "Тихий", silent: "Тихий", standard: "Стандартний", medium: "Середній",
+  turbo: "Турбо", off: "Вимкнено", low: "Низький", mid: "Середній", high: "Високий",
+};
+const tr = (key, fallback = key) => UI_TEXT[key] || fallback;
+const cap = (s) => tr(s, s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
 const roomIndexById = (rooms) => Object.fromEntries((rooms || []).map((r, i) => [r.id, i]));
 
@@ -124,12 +132,12 @@ const SWIPE_TH = 8, SWIPE_COMMIT = 0.16, SWIPE_VEL = 0.45;
 // kept in sync with its XiaomiSensorDescription catalogue by hand.
 // _consumableRows() drops the ones a given device doesn't expose.
 const CONSUMABLES = [
-  { key: "main_brush_life", icon: "mdi:broom", label: "Main brush" },
-  { key: "side_brush_life", icon: "mdi:broom", label: "Side brush" },
-  { key: "filter_life", icon: "mdi:air-filter", label: "Filter" },
-  { key: "mop_life", icon: "mdi:layers-triple-outline", label: "Mop pad" },
-  { key: "dust_bag_life", icon: "mdi:trash-can-outline", label: "Dust bag" },
-  { key: "detergent_life", icon: "mdi:cup-water", label: "Detergent" },
+  { key: "main_brush_life", icon: "mdi:broom", label: "Основна щітка" },
+  { key: "side_brush_life", icon: "mdi:broom", label: "Бічна щітка" },
+  { key: "filter_life", icon: "mdi:air-filter", label: "Фільтр" },
+  { key: "mop_life", icon: "mdi:layers-triple-outline", label: "Моп" },
+  { key: "dust_bag_life", icon: "mdi:trash-can-outline", label: "Мішок для пилу" },
+  { key: "detergent_life", icon: "mdi:cup-water", label: "Мийний засіб" },
 ];
 // `charging` overlays a bolt — docked-and-charging reads identically to
 // docked-and-full otherwise (same grey accent, same fill bar).
@@ -151,6 +159,7 @@ const TOGGLE_DEFAULTS = {
   show_controls: true,
   show_fan: true,
   show_water: true,
+  show_mode: true,
   show_active_map: true,
   show_room_labels: true,
   allow_room_cleaning: true,
@@ -201,6 +210,7 @@ class XiaomiVacCard extends HTMLElement {
       this._batteryEid(),
       this._waterEid(),
       this._fanEid(),
+      this._modeEid(),
       this._activeMapEid(),
       ...CONSUMABLES.map((c) => this._consumableEid(c.key)).filter(Boolean),
     ];
@@ -228,6 +238,10 @@ class XiaomiVacCard extends HTMLElement {
   _waterEid() {
     return this._config.water || this._registryEid("select", "water_level") ||
       `select.${this._base()}_water_level`;
+  }
+  _modeEid() {
+    return this._config.mode || this._registryEid("select", "mode") ||
+      `select.${this._base()}_mode`;
   }
   // Find the entity on the vacuum's device with this translation_key; cached
   // per key while the hit still has a state. Null when the registry misses.
@@ -365,7 +379,7 @@ class XiaomiVacCard extends HTMLElement {
       this._hint = true;
       this._root.innerHTML =
         `<div style="padding:18px;color:var(--secondary-text-color);font-size:14px">` +
-        `Set a <b style="color:var(--primary-text-color)">vacuum</b> entity in the card configuration.</div>`;
+        `Вкажіть сутність <b style="color:var(--primary-text-color)">пилососа</b> у налаштуваннях картки.</div>`;
       this.appendChild(this._root);
       return;
     }
@@ -504,26 +518,27 @@ class XiaomiVacCard extends HTMLElement {
         @media (prefers-reduced-motion:reduce){.track.anim{transition:none}.dot,.b{transition:none}
           .b:active{transform:none}}
       </style>
-      <div class="vp" tabindex="0" role="group" aria-label="Vacuum and map — use left and right arrow keys to switch"><div class="track"></div></div>
+      <div class="vp" tabindex="0" role="group" aria-label="Пилосос і карта — перемикайте сторінки стрілками ліворуч і праворуч"><div class="track"></div></div>
       <div class="topbar">
         <div class="status"><span class="dot"></span><span class="stxt" aria-live="polite">—</span></div>
         <div class="batt"><span class="btxt">—</span><span class="bicon"></span></div>
       </div>
-      <button class="zone-btn" title="Draw a cleaning zone" aria-label="Draw a cleaning zone" aria-pressed="false" style="display:none"><ha-icon icon="${MDI.zone}"></ha-icon></button>
-      <button class="zoom-reset" title="Reset zoom" aria-label="Reset zoom" style="display:none"><ha-icon icon="${MDI.zoomReset}"></ha-icon></button>
+      <button class="zone-btn" title="Намалювати зону прибирання" aria-label="Намалювати зону прибирання" aria-pressed="false" style="display:none"><ha-icon icon="${MDI.zone}"></ha-icon></button>
+      <button class="zoom-reset" title="Скинути масштаб" aria-label="Скинути масштаб" style="display:none"><ha-icon icon="${MDI.zoomReset}"></ha-icon></button>
       <div class="dots"></div>
       <div class="toast"></div>
       <button class="roomtag"></button>
       <button class="zonetag"></button>
       <div class="consum-panel"></div>
       <div class="tray">
-        <button class="b act-start" title="Start / pause" aria-label="Start or pause"><ha-icon icon="${MDI.play}"></ha-icon></button>
-        <button class="b act-dock" title="Return to dock" aria-label="Return to dock"><ha-icon icon="${MDI.dock}"></ha-icon></button>
-        <button class="b act-locate" title="Locate" aria-label="Locate vacuum"><ha-icon icon="${MDI.locate}"></ha-icon></button>
-        <button class="b cyc-fan" title="Suction" aria-label="Cycle suction level"><ha-icon icon="${MDI.fan}"></ha-icon></button>
-        <button class="b cyc-water" title="Water level" aria-label="Cycle water level"><ha-icon icon="${MDI.water}"></ha-icon></button>
-        <button class="b cyc-map" title="Active map" aria-label="Cycle active map"><ha-icon icon="${MDI.map}"></ha-icon></button>
-        <button class="b act-consumables" title="Consumables" aria-label="Show consumable status"><ha-icon icon="${MDI.tools}"></ha-icon></button>
+        <button class="b act-start" title="Запуск / пауза" aria-label="Запустити або призупинити"><ha-icon icon="${MDI.play}"></ha-icon></button>
+        <button class="b act-dock" title="Повернути на базу" aria-label="Повернути пилосос на базу"><ha-icon icon="${MDI.dock}"></ha-icon></button>
+        <button class="b act-locate" title="Знайти пилосос" aria-label="Знайти пилосос"><ha-icon icon="${MDI.locate}"></ha-icon></button>
+        <button class="b cyc-fan" title="Потужність всмоктування" aria-label="Змінити потужність всмоктування"><ha-icon icon="${MDI.fan}"></ha-icon></button>
+        <button class="b cyc-water" title="Рівень води" aria-label="Змінити рівень води"><ha-icon icon="${MDI.water}"></ha-icon></button>
+        <button class="b cyc-mode" title="Режим прибирання" aria-label="Змінити режим прибирання"><ha-icon icon="mdi:layers-triple"></ha-icon></button>
+        <button class="b cyc-map" title="Активна карта" aria-label="Перемкнути активну карту"><ha-icon icon="${MDI.map}"></ha-icon></button>
+        <button class="b act-consumables" title="Витратні матеріали" aria-label="Показати стан витратних матеріалів"><ha-icon icon="${MDI.tools}"></ha-icon></button>
       </div>`;
     this.appendChild(this._root);
 
@@ -542,6 +557,7 @@ class XiaomiVacCard extends HTMLElement {
     q(".act-locate").onclick = () => this._svc("vacuum", "locate", { entity_id: this._config.vacuum });
     q(".cyc-fan").onclick = () => this._cycleFan();
     q(".cyc-water").onclick = () => this._cycleSelect(this._waterEid());
+    q(".cyc-mode").onclick = () => this._cycleSelect(this._modeEid());
     q(".cyc-map").onclick = () => this._cycleSelect(this._activeMapEid());
     q(".zone-btn").onclick = () => this._toggleZone();
     q(".zoom-reset").onclick = () => this._resetZoom();
@@ -576,7 +592,7 @@ class XiaomiVacCard extends HTMLElement {
     const mapPages = this._enabled("show_map")
       ? this._maps().map((m, i) =>
           `<div class="slide pg-map" data-mi="${i + mapOffset}">` +
-          (m.active ? `<div class="map-badge">Active</div>` : "") +
+          (m.active ? `<div class="map-badge">Активна</div>` : "") +
           `${this._mapSVG(m)}</div>`)
       : [];
     this._pages = [...(imgPage ? [imgPage] : []), ...mapPages];
@@ -603,7 +619,7 @@ class XiaomiVacCard extends HTMLElement {
     const N = this._pages.length;
     dots.innerHTML = N > 1
       ? this._pages.map((_, i) =>
-          `<button data-i="${i}" aria-label="${i === 0 ? "Vacuum" : "Map " + i}"${i === this._real ? ' aria-current="true"' : ""}><i class="${i === this._real ? "on" : ""}"></i></button>`).join("")
+          `<button data-i="${i}" aria-label="${i === 0 ? "Пилосос" : "Карта " + i}"${i === this._real ? ' aria-current="true"' : ""}><i class="${i === this._real ? "on" : ""}"></i></button>`).join("")
       : "";
     dots.querySelectorAll("button").forEach((b) => { b.onclick = () => this._goTo(Number(b.dataset.i)); });
   }
@@ -853,7 +869,7 @@ class XiaomiVacCard extends HTMLElement {
       const nm = (rooms[idIndex[p.id]] && rooms[idIndex[p.id]].name) || `Room ${p.id}`;
       // raster present → transparent hit target; no raster → solid vector fill
       const fill = raster ? "transparent" : t[0];
-      s += `<path class="rm" data-id="${p.id}" role="button" tabindex="0" aria-pressed="false" aria-label="Clean ${esc(nm)}" d="${dpath(p.rings)}" fill="${fill}" stroke="none"/>`;
+      s += `<path class="rm" data-id="${p.id}" role="button" tabindex="0" aria-pressed="false" aria-label="Прибрати: ${esc(nm)}" d="${dpath(p.rings)}" fill="${fill}" stroke="none"/>`;
     });
     // virtual walls — a user-drawn no-cross line, not real geometry, so render it
     // as a faint dashed hint rather than a solid bar that fights the rooms.
@@ -1276,10 +1292,10 @@ class XiaomiVacCard extends HTMLElement {
     const tag = this._root && this._root.querySelector(".zonetag");
     if (!tag) return;
     if (this._zoneRect) {
-      tag.textContent = "Clean this area";
+      tag.textContent = "Прибрати цю зону";
       tag.classList.add("show", "ready");
     } else if (this._zoneMode) {
-      tag.textContent = "Drag on the map to draw a zone";
+      tag.textContent = "Намалюйте зону на карті";
       tag.classList.add("show");
       tag.classList.remove("ready");
     } else {
@@ -1323,7 +1339,7 @@ class XiaomiVacCard extends HTMLElement {
     this._refreshFill();
     const tag = this._root.querySelector(".roomtag");
     const n = this._sel.size;
-    if (n) { tag.textContent = `Clean ${n} room${n > 1 ? "s" : ""}`; tag.classList.add("show"); }
+    if (n) { tag.textContent = `Прибрати кімнат: ${n}`; tag.classList.add("show"); }
     else tag.classList.remove("show");
   }
   // Optimistic feedback: a tap shows the intended state immediately, then the
@@ -1359,7 +1375,7 @@ class XiaomiVacCard extends HTMLElement {
     // On error, surface the fault code the device reported (0/none = no detail).
     const fault = vac && vac.attributes && vac.attributes.fault;
     q(".stxt").textContent =
-      state === "error" && fault ? `Error · fault ${fault}` : cap(state);
+      state === "error" && fault ? `Помилка · код ${fault}` : cap(state);
 
     const cleaning = state === "cleaning";
     const startBtn = q(".act-start");
@@ -1367,12 +1383,13 @@ class XiaomiVacCard extends HTMLElement {
     startBtn.classList.toggle("on", cleaning);   // accent-fill the active action (cf. AC card)
     q(".tray").style.display = this._enabled("show_controls") ? "" : "none";
     q(".cyc-fan").style.display = this._enabled("show_fan") ? "" : "none";
-    q(".cyc-water").style.display = this._enabled("show_water") ? "" : "none";
+    q(".cyc-water").style.display = this._enabled("show_water") && this._st(this._waterEid()) ? "" : "none";
+    q(".cyc-mode").style.display = this._enabled("show_mode") && this._st(this._modeEid()) ? "" : "none";
     q(".cyc-map").style.display =
       this._enabled("show_active_map") && this._st(this._activeMapEid()) ? "" : "none";
     // keep image-page name fresh if it was a placeholder
     const nm = q(".pg-img .nm");
-    if (nm && vac) nm.textContent = vac.attributes.friendly_name || "Vacuum";
+    if (nm && vac) nm.textContent = vac.attributes.friendly_name || "Пилосос";
 
     const rows = this._enabled("show_consumables") ? this._consumableRows() : [];
     q(".act-consumables").style.display = rows.length ? "" : "none";
@@ -1404,24 +1421,26 @@ class XiaomiVacCardEditor extends HTMLElement {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) =>
         ({
-          vacuum: "Vacuum",
-          map: "Map camera",
-          battery: "Battery sensor entity",
-          fan: "Fan speed select entity",
-          water: "Water level select entity",
-          activeMap: "Active map select entity",
-          show_vacuum_page: "Show vacuum page",
-          show_map: "Show map",
-          show_controls: "Show controls",
-          show_fan: "Show suction control",
-          show_water: "Show water control",
-          show_active_map: "Show active map control",
-          show_room_labels: "Show room labels",
-          allow_room_cleaning: "Allow room cleaning",
-          allow_zone_cleaning: "Allow zone (area) cleaning",
-          show_consumables: "Show consumable status button",
-          show_zoom: "Allow pinch/wheel zoom on the map",
-          max_zoom: "Maximum zoom level",
+          vacuum: "Пилосос",
+          map: "Камера карти",
+          battery: "Сутність заряду батареї",
+          fan: "Сутність потужності всмоктування",
+          water: "Сутність рівня води",
+          activeMap: "Сутність активної карти",
+          mode: "Сутність режиму прибирання",
+          show_mode: "Показувати вибір режиму прибирання",
+          show_vacuum_page: "Показувати сторінку пилососа",
+          show_map: "Показувати карту",
+          show_controls: "Показувати кнопки керування",
+          show_fan: "Показувати потужність всмоктування",
+          show_water: "Показувати рівень води",
+          show_active_map: "Показувати вибір карти",
+          show_room_labels: "Показувати назви кімнат",
+          allow_room_cleaning: "Дозволити прибирання кімнат",
+          allow_zone_cleaning: "Дозволити прибирання зон",
+          show_consumables: "Показувати стан витратних матеріалів",
+          show_zoom: "Дозволити масштабування карти",
+          max_zoom: "Максимальний масштаб",
         }[s.name] || s.name);
       this._form.addEventListener("value-changed", (e) =>
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: e.detail.value }, bubbles: true, composed: true })));
@@ -1435,12 +1454,14 @@ class XiaomiVacCardEditor extends HTMLElement {
       { name: "battery", selector: { entity: { domain: "sensor" } } },
       { name: "fan", selector: { entity: { domain: "select" } } },
       { name: "water", selector: { entity: { domain: "select" } } },
+      { name: "mode", selector: { entity: { domain: "select" } } },
       { name: "activeMap", selector: { entity: { domain: "select" } } },
       { name: "show_vacuum_page", selector: { boolean: {} } },
       { name: "show_map", selector: { boolean: {} } },
       { name: "show_controls", selector: { boolean: {} } },
       { name: "show_fan", selector: { boolean: {} } },
       { name: "show_water", selector: { boolean: {} } },
+      { name: "show_mode", selector: { boolean: {} } },
       { name: "show_active_map", selector: { boolean: {} } },
       { name: "show_room_labels", selector: { boolean: {} } },
       { name: "allow_room_cleaning", selector: { boolean: {} } },
@@ -1458,6 +1479,6 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "xiaomi-vac-card",
   name: "Xiaomi Vac Card",
-  description: "Rich map based vacuum card - swipe between vacuum and map, tap-to-clean rooms.",
+  description: "Картка пилососа з картою, вибором режиму та прибиранням кімнат.",
   preview: true,
 });
