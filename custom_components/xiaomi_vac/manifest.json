@@ -1,9 +1,15 @@
 {
   "domain": "xiaomi_vac",
   "name": "Xiaomi Vacuum",
-  "codeowners": ["@letitbe-dull"],
+  "codeowners": [
+    "@letitbe-dull"
+  ],
   "config_flow": true,
-  "dependencies": ["http", "lovelace", "webhook"],
+  "dependencies": [
+    "http",
+    "lovelace",
+    "webhook"
+  ],
   "documentation": "https://github.com/letitbe-dull/xiaomi-vac",
   "integration_type": "device",
   "iot_class": "local_polling",
@@ -20,5 +26,5 @@
     "protobuf>=5.26.1",
     "paho-mqtt>=2.1.0"
   ],
-  "version": "1.6.0"
+  "version": "1.6.1"
 }
